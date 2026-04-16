@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Jay Club — Register & Elevate</title>
+  <!-- Google Fonts: clean & classic sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (minimal icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* RESET & GLOBAL — no card, no frames, just pure flow */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #faf7ff 0%, #f0ecfe 100%);
+      /* light gradient (purple/blue/pink undertone) */
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+    }
+
+    /* main site wrapper — no background card, no border radius forced on body */
+    .site {
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ----- SLIDER (banner) with EXACT ratio 2.34 : 1 ----- */
+    .banner-slider {
+      width: 100%;
+      margin-bottom: 2rem;
+      position: relative;
+      background: transparent;
+    }
+
+    /* container with fixed ratio 2.34 / 1 = 2.34 */
+    .slider-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2.34 / 1;
+      overflow: hidden;
+      background: #f3efff;
+      border-radius: 0;   /* NO CARD, NO rounded frame — clean classic edge */
+    }
+
+    .slides {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;    /* cover ensures 2.34:1 fills perfectly, images keep ratio */
+      opacity: 0;
+      transition: opacity 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      will-change: opacity;
+    }
+
+    .slide-img.active {
+      opacity: 1;
+      z-index: 2;
+    }
+
+    /* minimal dots — clean & classic */
+    .slider-dots {
+      position: absolute;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      z-index: 12;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      backdrop-filter: blur(2px);
+    }
+
+    .dot.active-dot {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      width: 24px;
+      box-shadow: 0 0 4px rgba(168,85,247,0.6);
+    }
+
+    /* ----- MAIN CENTER PNG — NO FRAME, NO COVER, NO CARD, JUST DIRECT IMAGE ----- */
+    .main-visual {
+      text-align: center;
+      margin: 1.5rem 0 1rem 0;
+    }
+
+    .main-png {
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      display: inline-block;
+      background: transparent;
+      box-shadow: none;        /* no frame, no card, no cover effect */
+      border: none;
+      border-radius: 0;       /* pure rectangle, no rounding */
+      transition: none;       /* keep it absolutely classic, no hover scaling if not needed */
+    }
+
+    /* brand name + gradient (purple, blue, pink) */
+    .brand-area {
+      text-align: center;
+      margin: 0.75rem 0 1.2rem 0;
+    }
+
+    .club-name {
+      font-size: 2.8rem;
+      font-weight: 700;
+      background: linear-gradient(125deg, #7c3aed, #3b82f6, #db2777);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+      display: inline-block;
+    }
+
+    .subhead {
+      color: #4a4e69;
+      font-weight: 400;
+      font-size: 1rem;
+      margin-top: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    /* REGISTER BUTTON — clean, gradient, classic call-to-action */
+    .register-area {
+      text-align: center;
+      margin: 1.8rem 0 1rem 0;
+    }
+
+    .btn-register {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(98deg, #7c3aed, #2563eb, #ec4899);
+      background-size: 200% auto;
+      color: white;
+      font-weight: 600;
+      font-size: 1.25rem;
+      padding: 0.9rem 2.4rem;
+      border-radius: 50px;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 18px -6px rgba(124, 58, 237, 0.35);
+      border: none;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-register i {
+      font-size: 1.2rem;
+    }
+
+    .btn-register:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px -8px rgba(124, 58, 237, 0.5);
+      background-position: right center;
+    }
+
+    .btn-register:active {
+      transform: translateY(1px);
+    }
+
+    /* invitation badge — minimal & light */
+    .invite-footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #5b5b78;
+      margin-top: 2rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(139, 92, 246, 0.2);
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .code-chip {
+      background: #ede9fe;
+      padding: 0.2rem 0.9rem;
+      border-radius: 30px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: #5b21b6;
+    }
+
+    /* Responsive adjustments: keep ratio intact */
+    @media (max-width: 760px) {
+      body {
+        padding: 1rem;
+      }
+      .club-name {
+        font-size: 2rem;
+      }
+      .btn-register {
+        font-size: 1rem;
+        padding: 0.75rem 1.8rem;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .club-name {
+        font-size: 1.8rem;
+      }
+      .subhead {
+        font-size: 0.85rem;
+      }
+    }
+
+    /* no card, no extra shadow on container, pure classic flow */
+    .site {
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+<div class="site">
+  <!-- UPPER AUTO SLIDE IMAGES — ratio 2.34:1 (exact) -->
+  <div class="banner-slider">
+    <div class="slider-frame">
+      <div class="slides" id="slidesContainer">
+        <!-- JS will inject images with proper class -->
+      </div>
+      <div class="slider-dots" id="dotContainer"></div>
+    </div>
+  </div>
+
+  <!-- MAIN CENTER IMAGE — MODIFIED PNG, NO FRAME / NO COVER / NO CARD -->
+  <div class="main-visual">
+    <img class="main-png" src="https://ossimg.jaiclubpay.com/jaiclub/other/h5setting_20260325173216i7r4.png" alt="Jay Club official graphic" loading="eager">
+  </div>
+
+  <!-- BRAND + THEME (purple/blue/pink gradient text) -->
+  <div class="brand-area">
+    <h1 class="club-name">Jay Club</h1>
+    <div class="subhead">where light meets future · join the movement</div>
+  </div>
+
+  <!-- REGISTER BUTTON (direct link) -->
+  <div class="register-area">
+    <a href="https://www.jaiclub77.com/#/register?invitationCode=54351105757" class="btn-register" target="_blank" rel="noopener noreferrer">
+      <i class="fas fa-pen-alt"></i> Register Now
+      <i class="fas fa-arrow-right"></i>
+    </a>
+  </div>
+
+  <div class="invite-footer">
+    <span>✨ invitation code</span>
+    <span class="code-chip">54351105757</span>
+    <span>⚡ limited access</span>
+  </div>
+</div>
+
+<script>
+  // ---------------------------------------------------------------
+  // EXACT image list (all banners from requirements)
+  // ---------------------------------------------------------------
+  const bannerImages = [
+    "https://ossimg.jaiclubpay.com/jaiclub/banner/Banner_20260328165737pj8m.jpg",
+    "https://ossimg.jaiclubpay.com/jaiclub/banner/Banner_202603292214229onc.jpg",
+    "https://ossimg.jaiclubpay.com/jaiclub/banner/Banner_20260329220946t17w.jpg",
+    "https://ossimg.jaiclubpay.com/jaiclub/banner/Banner_2026032922212632fe.jpg",
+    "http://ossimg.jaiclubpay.com/jaiclub/banner/Banner_20260329222202iyvc.jpg",
+    "https://ossimg.jaiclubpay.com/jaiclub/banner/Banner_20260328165751seps.jpg",
+    "https://ossimg.jaiclubpay.com/jaiclub/banner/Banner_20260328165613cgpq.jpg",
+    "https://ossimg.jaiclubpay.com/jaiclub/banner/Banner_20260329220526avv6.jpg"
+  ];
+
+  let currentSlideIdx = 0;
+  let autoInterval;
+  let slidesArray = [];
+  const slidesContainerDiv = document.getElementById('slidesContainer');
+  const dotsContainer = document.getElementById('dotContainer');
+
+  // Helper: initialize slider and dots
+  function initSlider() {
+    if (!slidesContainerDiv) return;
+    slidesContainerDiv.innerHTML = '';
+    if (dotsContainer) dotsContainer.innerHTML = '';
+
+    // Create image elements for each banner
+    bannerImages.forEach((url, idx) => {
+      const imgElement = document.createElement('img');
+      imgElement.src = url;
+      imgElement.alt = `Jay Club banner ${idx + 1}`;
+      imgElement.classList.add('slide-img');
+      if (idx === 0) imgElement.classList.add('active');
+      // Handle potential loading errors (graceful)
+      imgElement.onerror = () => {
+        // if image fails, keep structure but no action needed
+        console.debug(`Banner image ${idx} failed to load`);
+      };
+      slidesContainerDiv.appendChild(imgElement);
+    });
+
+    // refresh slides array
+    slidesArray = document.querySelectorAll('.slide-img');
+
+    // create dot navigation
+    bannerImages.forEach((_, idx) => {
+      const dot = document.createElement('div');
+      dot.classList.add('dot');
+      if (idx === 0) dot.classList.add('active-dot');
+      dot.addEventListener('click', () => {
+        goToSlide(idx);
+        resetAutoInterval();
+      });
+      dotsContainer.appendChild(dot);
+    });
+
+    updateActiveDot(0);
+  }
+
+  function goToSlide(index) {
+    if (!slidesArray.length) return;
+    // remove active class from all slides
+    slidesArray.forEach(slide => slide.classList.remove('active'));
+    const safeIndex = (index + slidesArray.length) % slidesArray.length;
+    currentSlideIdx = safeIndex;
+    slidesArray[currentSlideIdx].classList.add('active');
+    updateActiveDot(currentSlideIdx);
+  }
+
+  function nextSlide() {
+    if (!slidesArray.length) return;
+    const next = (currentSlideIdx + 1) % slidesArray.length;
+    goToSlide(next);
+  }
+
+  function updateActiveDot(index) {
+    const dots = document.querySelectorAll('.dot');
+    dots.forEach((dot, i) => {
+      if (i === index) {
+        dot.classList.add('active-dot');
+      } else {
+        dot.classList.remove('active-dot');
+      }
+    });
+  }
+
+  function startAutoSlide(intervalMs = 4500) {
+    if (autoInterval) clearInterval(autoInterval);
+    autoInterval = setInterval(() => {
+      nextSlide();
+    }, intervalMs);
+  }
+
+  function resetAutoInterval() {
+    if (autoInterval) {
+      clearInterval(autoInterval);
+      startAutoSlide(4500);
+    }
+  }
+
+  // Pause on hover (clean UX)
+  function bindHoverPause() {
+    const sliderFrame = document.querySelector('.slider-frame');
+    if (!sliderFrame) return;
+    sliderFrame.addEventListener('mouseenter', () => {
+      if (autoInterval) clearInterval(autoInterval);
+    });
+    sliderFrame.addEventListener('mouseleave', () => {
+      startAutoSlide(4500);
+    });
+    // for touch devices
+    sliderFrame.addEventListener('touchstart', () => {
+      if (autoInterval) clearInterval(autoInterval);
+    });
+    sliderFrame.addEventListener('touchend', () => {
+      startAutoSlide(4500);
+    });
+  }
+
+  // ensure that ratio is 2.34:1 (already enforced by CSS aspect-ratio)
+  // also main PNG: absolutely no frame, no cover, no card; we respect that.
+  window.addEventListener('DOMContentLoaded', () => {
+    initSlider();
+    startAutoSlide(4500);
+    bindHoverPause();
+  });
+</script>
+</body>
+</html>
